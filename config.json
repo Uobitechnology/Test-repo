@@ -1,0 +1,194 @@
+{
+  "strategy": "failover",
+  "timeout": 60,
+  "cooldowns": {
+    "rate_limit": 60,
+    "quota": 900,
+    "auth": 3600,
+    "not_found": 3600,
+    "server": 30
+  },
+  "providers": [
+    {
+      "name": "groq",
+      "type": "openai",
+      "base_url": "https://api.groq.com/openai/v1",
+      "api_keys_env": "GROQ_API_KEYS",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "name": "cerebras",
+      "type": "openai",
+      "base_url": "https://api.cerebras.ai/v1",
+      "api_keys_env": "CEREBRAS_API_KEYS",
+      "model": "gpt-oss-120b"
+    },
+    {
+      "name": "sambanova",
+      "type": "openai",
+      "base_url": "https://api.sambanova.ai/v1",
+      "api_keys_env": "SAMBANOVA_API_KEYS",
+      "model": "gpt-oss-120b"
+    },
+    {
+      "name": "gemini",
+      "type": "openai",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "api_keys_env": "GEMINI_API_KEYS",
+      "model": "gemini-flash-latest"
+    },
+    {
+      "name": "openrouter",
+      "type": "openai",
+      "base_url": "https://openrouter.ai/api/v1",
+      "api_keys_env": "OPENROUTER_API_KEYS",
+      "model": "openai/gpt-oss-20b:free"
+    },
+    {
+      "name": "github",
+      "type": "openai",
+      "base_url": "https://models.github.ai/inference",
+      "api_keys_env": "GITHUB_MODELS_API_KEYS",
+      "model": "openai/gpt-4o-mini"
+    },
+    {
+      "name": "huggingface",
+      "type": "openai",
+      "base_url": "https://router.huggingface.co/v1",
+      "api_keys_env": "HUGGINGFACE_API_KEYS",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "name": "nvidia",
+      "type": "openai",
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "api_keys_env": "NVIDIA_API_KEYS",
+      "model": "meta/llama-3.3-70b-instruct"
+    },
+    {
+      "name": "siliconflow",
+      "type": "openai",
+      "base_url": "https://api.siliconflow.com/v1",
+      "api_keys_env": "SILICONFLOW_API_KEYS",
+      "model": "Qwen/Qwen3-8B"
+    },
+    {
+      "name": "zhipu",
+      "type": "openai",
+      "base_url": "https://api.z.ai/api/paas/v4",
+      "api_keys_env": "ZHIPU_API_KEYS",
+      "model": "glm-4.5-flash"
+    },
+    {
+      "name": "mistral",
+      "type": "openai",
+      "base_url": "https://api.mistral.ai/v1",
+      "api_keys_env": "MISTRAL_API_KEYS",
+      "model": "mistral-small-latest"
+    },
+    {
+      "name": "together",
+      "type": "openai",
+      "base_url": "https://api.together.xyz/v1",
+      "api_keys_env": "TOGETHER_API_KEYS",
+      "model": "openai/gpt-oss-120b"
+    },
+    {
+      "name": "fireworks",
+      "type": "openai",
+      "base_url": "https://api.fireworks.ai/inference/v1",
+      "api_keys_env": "FIREWORKS_API_KEYS",
+      "model": "accounts/fireworks/models/gpt-oss-120b"
+    },
+    {
+      "name": "deepinfra",
+      "type": "openai",
+      "base_url": "https://api.deepinfra.com/v1/openai",
+      "api_keys_env": "DEEPINFRA_API_KEYS",
+      "model": "meta-llama/Llama-3.3-70B-Instruct"
+    },
+    {
+      "name": "hyperbolic",
+      "type": "openai",
+      "base_url": "https://api.hyperbolic.xyz/v1",
+      "api_keys_env": "HYPERBOLIC_API_KEYS",
+      "model": "meta-llama/Llama-3.3-70B-Instruct"
+    },
+    {
+      "name": "novita",
+      "type": "openai",
+      "base_url": "https://api.novita.ai/openai",
+      "api_keys_env": "NOVITA_API_KEYS",
+      "model": "meta-llama/llama-3.3-70b-instruct"
+    },
+    {
+      "name": "nebius",
+      "type": "openai",
+      "base_url": "https://api.tokenfactory.nebius.com/v1",
+      "api_keys_env": "NEBIUS_API_KEYS",
+      "model": "meta-llama/Llama-3.3-70B-Instruct"
+    },
+    {
+      "name": "moonshot",
+      "type": "openai",
+      "base_url": "https://api.moonshot.ai/v1",
+      "api_keys_env": "MOONSHOT_API_KEYS",
+      "model": "kimi-k2-0905-preview"
+    },
+    {
+      "name": "dashscope",
+      "type": "openai",
+      "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "api_keys_env": "DASHSCOPE_API_KEYS",
+      "model": "qwen-plus"
+    },
+    {
+      "name": "deepseek",
+      "type": "openai",
+      "base_url": "https://api.deepseek.com/v1",
+      "api_keys_env": "DEEPSEEK_API_KEYS",
+      "model": "deepseek-chat"
+    },
+    {
+      "name": "cohere",
+      "type": "openai",
+      "base_url": "https://api.cohere.ai/compatibility/v1",
+      "api_keys_env": "COHERE_API_KEYS",
+      "model": "command-a-03-2025"
+    },
+    {
+      "name": "perplexity",
+      "type": "openai",
+      "base_url": "https://api.perplexity.ai",
+      "api_keys_env": "PERPLEXITY_API_KEYS",
+      "model": "sonar"
+    },
+    {
+      "name": "xai",
+      "type": "openai",
+      "base_url": "https://api.x.ai/v1",
+      "api_keys_env": "XAI_API_KEYS",
+      "model": "grok-4"
+    },
+    {
+      "name": "ai21",
+      "type": "openai",
+      "base_url": "https://api.ai21.com/studio/v1",
+      "api_keys_env": "AI21_API_KEYS",
+      "model": "jamba-large"
+    },
+    {
+      "name": "openai",
+      "type": "openai",
+      "base_url": "https://api.openai.com/v1",
+      "api_keys_env": "OPENAI_API_KEYS",
+      "model": "gpt-5-mini"
+    },
+    {
+      "name": "anthropic",
+      "type": "anthropic",
+      "api_keys_env": "ANTHROPIC_API_KEYS",
+      "model": "claude-haiku-5-5"
+    }
+  ]
+}
