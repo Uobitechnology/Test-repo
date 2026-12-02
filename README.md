@@ -1,6 +1,6 @@
 Discord : https://discord.gg/CJ39yVvhv
 
-*Version 0.1.0 was Deleted, Here Is V.0.2.0.*
+NOTE : **Version 0.1.0 was Deleted, Here Is V.0.2.0.**
 <div align="center">
 
 # AI Failover Gateway
