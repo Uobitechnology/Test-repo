@@ -11,6 +11,59 @@ from .router import AllProvidersFailed, Router
 
 log = logging.getLogger("ai_failover")
 
+DASHBOARD_HTML = """<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Failover Gateway - Dashboard</title>
+<style>
+:root{--bg:#0b0a22;--card:#16143a;--ink:#f4f1ff;--dim:#9a96c8;--ok:#7dffb0;--bad:#ff5d73;--amb:#ffb347}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;padding:18px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--dim);font-size:14px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border-radius:14px;padding:14px;border:1px solid #ffffff1f}
+.card.bad{border-color:#ff5d7355}.card.ok{border-color:#7dffb044}
+.name{font-weight:700;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok)}.bad .dot{background:var(--bad)}
+.model{color:var(--dim);font-size:12px;margin:2px 0 10px;word-break:break-all}
+.row{display:flex;justify-content:space-between;font-size:14px;margin-top:4px}
+.err{color:var(--dim);font-size:12px;margin-top:8px;word-break:break-word}
+.state{font-weight:700}.ok .state{color:var(--ok)}.bad .state{color:var(--bad)}
+.tot{display:flex;gap:18px;margin-bottom:16px;flex-wrap:wrap}.tot div{background:var(--card);padding:10px 16px;border-radius:12px}
+.tot b{display:block;font-size:22px;color:var(--amb)}
+#key{display:none;margin-bottom:12px}input{padding:9px;border-radius:8px;border:1px solid #ffffff33;background:var(--card);color:var(--ink)}
+button{padding:9px 14px;border-radius:8px;border:0;background:var(--amb);font-weight:700}
+</style></head><body>
+<h1>AI Failover Gateway</h1><div class="sub">UOBI TECHNOLOGY - live provider status (refreshes every 3 s)</div>
+<div id="key"><input id="k" type="password" placeholder="Gateway key"> <button onclick="go()">Open</button></div>
+<div class="tot" id="tot"></div><div class="grid" id="g"></div>
+<script>
+var KEY="";
+function go(){KEY=document.getElementById("k").value;load()}
+function esc(t){var d=document.createElement("div");d.textContent=String(t==null?"":t);return d.innerHTML}
+function load(){
+  var h=KEY?{"Authorization":"Bearer "+KEY}:{};
+  fetch("/status",{headers:h}).then(function(r){
+    if(r.status==401){document.getElementById("key").style.display="block";return null}
+    document.getElementById("key").style.display="none";return r.json()
+  }).then(function(d){
+    if(!d)return;var ok=0,bad=0,s=0,f=0,html="";
+    d.forEach(function(p){
+      if(p.available)ok++;else bad++;s+=p.successes;f+=p.failures;
+      html+='<div class="card '+(p.available?"ok":"bad")+'"><div class="name">'+esc(p.name)+'<span class="dot"></span></div>'
+       +'<div class="model">'+esc(p.model)+'</div>'
+       +'<div class="row"><span>State</span><span class="state">'+(p.available?"ready":"cooling down "+Math.ceil(p.cooldown_remaining_s)+"s")+'</span></div>'
+       +'<div class="row"><span>Successful</span><span>'+p.successes+'</span></div>'
+       +'<div class="row"><span>Failed</span><span>'+p.failures+'</span></div>'
+       +(p.last_error?'<div class="err">'+esc(p.last_error)+'</div>':"")+'</div>'
+    });
+    document.getElementById("tot").innerHTML='<div><b>'+ok+'</b>ready</div><div><b>'+bad+'</b>cooling down</div><div><b>'+s+'</b>answers</div><div><b>'+f+'</b>failovers</div>';
+    document.getElementById("g").innerHTML=html
+  }).catch(function(){})
+}
+load();setInterval(load,3000);
+</script></body></html>"""
+
+
 
 def make_server(router: Router, host: str = "127.0.0.1", port: int = 8000,
                 gateway_key: Optional[str] = None) -> ThreadingHTTPServer:
@@ -37,10 +90,17 @@ def make_server(router: Router, host: str = "127.0.0.1", port: int = 8000,
         def do_GET(self):
             if self.path in ("/", "/v1"):
                 return self._json(200, {"name": "ai-failover-gateway", "status": "running",
-                                        "endpoints": ["/status", "/health", "/v1/models",
+                                        "endpoints": ["/dashboard", "/status", "/health", "/v1/models",
                                                       "POST /v1/chat/completions"]})
             if self.path == "/health":
                 return self._json(200, {"ok": True})
+            if self.path == "/dashboard":
+                data = DASHBOARD_HTML.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                return self.wfile.write(data)
             if not self._authorized():
                 return
             if self.path in ("/v1/models", "/models"):
