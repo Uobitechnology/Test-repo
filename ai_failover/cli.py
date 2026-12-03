@@ -106,8 +106,22 @@ def run_chat(router: Router) -> int:
             print()
             continue
         history.append({"role": "user", "content": q})
+        parts: List[str] = []
+        who = ""
         try:
-            r = router.chat(history)
+            for chunk in router.chat_stream(history):
+                if not who:
+                    who = f"\nAI [{chunk['provider']} | {chunk.get('model', '?')}]:\n"
+                choices = chunk.get("choices") or []
+                text = ((choices[0].get("delta") or {}).get("content") or "") if choices else ""
+                if text:
+                    if not parts:
+                        print(who, end="")
+                    parts.append(text)
+                    print(text, end="", flush=True)
+            if not parts:
+                print(who + "(empty answer)", end="")
+            print("\n")
         except AllProvidersFailed as e:
             history.pop()
             print("All providers failed:")
@@ -115,9 +129,11 @@ def run_chat(router: Router) -> int:
                 print("  -", err[:140])
             print()
             continue
-        answer = r["choices"][0]["message"]["content"] or ""
-        history.append({"role": "assistant", "content": answer})
-        print(f"\nAI [{r['provider']} | {r.get('model', '?')}]:\n{answer}\n")
+        except ProviderError as e:  # the provider died while answering
+            history.pop()
+            print(f"\n  [stream interrupted: {str(e)[:140]}] - please ask again\n")
+            continue
+        history.append({"role": "assistant", "content": "".join(parts)})
     return 0
 
 

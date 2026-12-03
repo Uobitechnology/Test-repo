@@ -6,7 +6,7 @@ import logging
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Optional
 
-from .providers import PASS_PARAMS
+from .providers import PASS_PARAMS, ProviderError
 from .router import AllProvidersFailed, Router
 
 log = logging.getLogger("ai_failover")
@@ -121,32 +121,50 @@ def make_server(router: Router, host: str = "127.0.0.1", port: int = 8000,
             except (ValueError, KeyError):
                 return self._json(400, {"error": {"message": "body must be JSON with a 'messages' list"}})
             params = {k: body.get(k) for k in PASS_PARAMS}
+            if body.get("stream"):
+                return self._stream(messages, params)
             try:
                 resp = router.chat(messages, **params)
             except AllProvidersFailed as e:
-                return self._json(503, {"error": {"message": "all providers failed",
-                                                  "type": "all_providers_failed", "details": e.errors}})
-            if body.get("stream"):
-                return self._fake_stream(resp)
+                return self._all_failed(e)
             self._json(200, resp)
 
-        def _fake_stream(self, resp) -> None:
-            """Full answer is sent as a single SSE chunk (keeps streaming clients working)."""
+        def _all_failed(self, e: AllProvidersFailed) -> None:
+            self._json(503, {"error": {"message": "all providers failed",
+                                       "type": "all_providers_failed", "details": e.errors}})
+
+        def _sse(self, obj) -> None:
+            payload = obj if isinstance(obj, str) else json.dumps(obj)
+            self.wfile.write(f"data: {payload}\n\n".encode("utf-8"))
+            self.wfile.flush()
+
+        def _stream(self, messages, params) -> None:
+            """Real streaming. Failover happens before the first token; after that the stream is committed."""
+            gen = router.chat_stream(messages, **params)
+            try:
+                first = next(gen)  # blocks until a provider really starts answering (or all fail)
+            except AllProvidersFailed as e:
+                return self._all_failed(e)
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
             self.send_header("Cache-Control", "no-cache")
+            self.send_header("X-Accel-Buffering", "no")
             self.end_headers()
-            base = {"id": resp["id"], "object": "chat.completion.chunk",
-                    "created": resp["created"], "model": resp["model"]}
-            choice = resp["choices"][0]
-            chunks = [
-                {**base, "choices": [{"index": 0, "finish_reason": None,
-                                      "delta": {"role": "assistant", "content": choice["message"]["content"] or ""}}]},
-                {**base, "choices": [{"index": 0, "delta": {}, "finish_reason": choice.get("finish_reason", "stop")}]},
-            ]
-            for c in chunks:
-                self.wfile.write(f"data: {json.dumps(c)}\n\n".encode("utf-8"))
-            self.wfile.write(b"data: [DONE]\n\n")
-            self.wfile.flush()
+            try:
+                self._sse(first)
+                for chunk in gen:
+                    self._sse(chunk)
+            except OSError:  # the client disconnected: stop reading from the provider
+                gen.close()
+                return
+            except ProviderError as e:  # provider died after the first token: tell the client
+                try:
+                    self._sse({"error": {"message": str(e), "type": "stream_interrupted"}})
+                except OSError:
+                    return
+            try:
+                self._sse("[DONE]")
+            except OSError:
+                pass
 
     return ThreadingHTTPServer((host, port), Handler)

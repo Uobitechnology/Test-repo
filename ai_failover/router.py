@@ -5,7 +5,7 @@ import logging
 import threading
 import time
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
 
 from .providers import Provider, ProviderError
 
@@ -40,6 +40,17 @@ class Slot:
     @property
     def name(self) -> str:
         return self.provider.name
+
+
+def _has_payload(chunk: Dict[str, Any]) -> bool:
+    """True once a stream chunk carries real output (text, tool call, reasoning or a finish reason)."""
+    for ch in chunk.get("choices") or []:
+        if ch.get("finish_reason"):
+            return True
+        for key, value in (ch.get("delta") or {}).items():
+            if key != "role" and value:
+                return True
+    return False
 
 
 class Router:
@@ -106,6 +117,46 @@ class Router:
             self._ok(slot)
             resp["provider"] = slot.name
             return resp
+        raise AllProvidersFailed(errors)
+
+    def chat_stream(self, messages: List[Dict[str, Any]], **params: Any) -> Iterator[Dict[str, Any]]:
+        """Stream the answer as OpenAI-style chunks.
+
+        Failover works until the first real output arrives: a provider that fails, rate-limits or
+        sends nothing before that is skipped and the next one is tried. Once output has started it
+        cannot be moved to another provider, so a later failure is re-raised as ProviderError
+        (the provider is still put on cooldown for the next request).
+        """
+        errors: List[str] = []
+        for slot in self._order():
+            gen = slot.provider.chat_stream(messages, **params)
+            held: List[Dict[str, Any]] = []
+            committed = False
+            try:
+                for chunk in gen:
+                    chunk["provider"] = slot.name
+                    if committed:
+                        yield chunk
+                        continue
+                    held.append(chunk)
+                    if _has_payload(chunk):
+                        committed = True
+                        yield from held
+                        held = []
+                if not committed:
+                    raise ProviderError("provider sent an empty stream", kind="server")
+            except Exception as e:  # ProviderError, or an unexpected adapter bug
+                err = e if isinstance(e, ProviderError) else ProviderError(
+                    f"{type(e).__name__}: {e}", kind="server")
+                self._fail(slot, err)
+                if committed:
+                    raise err
+                errors.append(f"{slot.name}: {err}")
+                continue
+            finally:
+                gen.close()
+            self._ok(slot)
+            return
         raise AllProvidersFailed(errors)
 
     def ask(self, prompt: str, system: Optional[str] = None, **params: Any) -> str:
