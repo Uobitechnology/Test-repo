@@ -30,6 +30,8 @@ You send a request. The gateway tries your first provider. If its quota is finis
 - ✅ **Automatic failover** on rate limits, exhausted quota, bad keys, server errors and timeouts
 - ✅ **Multiple keys per provider** (`KEY1,KEY2,KEY3`) — each key is its own failover slot
 - ✅ **Smart cooldowns** — a failed key is skipped for a while, then retried automatically
+- ✅ **Real streaming** — tokens arrive live; if a provider fails *before* its first token, the next one takes over invisibly
+- ✅ **Tool / function calling** — `tools` and `tool_choice` work on every provider, also on the native Claude API (converted automatically)
 - ✅ **3 ways to use it:** terminal chat, Python library, or a local OpenAI-compatible server
 - ✅ **Self-diagnosis:** `check` tests every key, `models` lists the models your key can use
 - ✅ **Zero dependencies** — pure Python 3.9+, works on Android (Termux), Windows, macOS, Linux
@@ -81,15 +83,15 @@ Any other OpenAI-compatible API can be added in 5 lines (see [Add another provid
 
 ## Setup (step by step)
 
-You need **Python 3.9 or newer** and **git**.
+You need **Python 3.9 or newer**. Unzip the package you received (`git` is only needed if you were invited to a private repository instead).
 
 ### Android (Termux)
 
 Install Termux from **F-Droid** (the Play Store version is outdated), then:
 
 ```bash
-pkg update -y && pkg install -y python git nano
-git clone https://github.com/<your-username>/ai-failover-gateway.git
+pkg update -y && pkg install -y python unzip nano
+unzip ai-failover-gateway-*.zip
 cd ai-failover-gateway
 cp .env.example .env
 nano .env
@@ -102,7 +104,7 @@ python -m ai_failover check
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/<your-username>/ai-failover-gateway.git
+Expand-Archive -Path .\ai-failover-gateway-*.zip -DestinationPath .
 cd ai-failover-gateway
 copy .env.example .env
 notepad .env
@@ -112,12 +114,14 @@ python -m ai_failover check
 ### macOS / Linux
 
 ```bash
-git clone https://github.com/<your-username>/ai-failover-gateway.git
+unzip ai-failover-gateway-*.zip
 cd ai-failover-gateway
 cp .env.example .env
 nano .env
 python3 -m ai_failover check
 ```
+
+*(Invited to a private GitHub repository instead of getting a zip? Use `git clone <the repository URL you were given>` and continue from `cd ai-failover-gateway`.)*
 
 *(Optional)* install it as a command: `pip install .` — then you can type `ai-failover chat` from anywhere.
 
@@ -142,7 +146,7 @@ Sample output:
 
 ```text
 ==================================================
-  AI Failover Gateway  v0.3.0
+  AI Failover Gateway  v0.4.0
   Use many AI APIs as one - automatic failover
   UOBI TECHNOLOGY | Dev by Ubaid ur Rehman
 ==================================================
@@ -181,7 +185,7 @@ python -m ai_failover chat        # or:  python chat.py
 
 ```text
 ==================================================
-  AI Failover Gateway  v0.3.0
+  AI Failover Gateway  v0.4.0
   Use many AI APIs as one - automatic failover
   UOBI TECHNOLOGY | Dev by Ubaid ur Rehman
 ==================================================
@@ -197,7 +201,7 @@ You: And its population?
 
   [failover] groq failed (rate_limit) -> cooldown 60s
 
-AI [gemini | gemini-3.5-flash]:
+AI [gemini | gemini-flash-latest]:
 Paris has about 2.1 million people in the city proper, and roughly 12 million in the metro area.
 
 You: /status
@@ -206,7 +210,7 @@ You: /status
   openai         ready                  ok=0 failed=0
 ```
 
-Every answer shows **which AI answered** (`[provider | model]`). The `[failover]` line shows an automatic switch.
+Answers appear **live, word by word**. Every answer shows **which AI answered** (`[provider | model]`). The `[failover]` line shows an automatic switch.
 
 ### 2. Python library
 
@@ -230,6 +234,27 @@ Recursion is when a function calls itself to solve a smaller version of the same
 
 1. A meal-planning app that uses what is already in your fridge ...
 Answered by: cerebras | model: gpt-oss-120b
+```
+
+**Streaming** — print the answer while it is being written:
+
+```python
+for chunk in router.chat_stream([{"role": "user", "content": "Tell me a short story about a robot."}]):
+    if chunk["choices"]:
+        print(chunk["choices"][0]["delta"].get("content") or "", end="", flush=True)
+```
+
+**Tool / function calling** — same format as the OpenAI API:
+
+```python
+tools = [{"type": "function", "function": {
+    "name": "get_weather", "description": "Current weather for a city",
+    "parameters": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"]}}}]
+
+reply = router.chat([{"role": "user", "content": "What is the weather in Paris?"}], tools=tools)
+message = reply["choices"][0]["message"]
+for call in message.get("tool_calls") or []:
+    print(call["function"]["name"], call["function"]["arguments"])   # get_weather {"city": "Paris"}
 ```
 
 Run the full demo with `python example.py`.
@@ -270,6 +295,16 @@ from openai import OpenAI
 client = OpenAI(base_url="http://localhost:8000/v1", api_key="anything")  # or your GATEWAY_API_KEY
 r = client.chat.completions.create(model="auto", messages=[{"role": "user", "content": "Hi"}])
 print(r.choices[0].message.content)
+```
+
+Streaming and tools work through the server too (`"stream": true`, `"tools": [...]`). With the OpenAI SDK:
+
+```python
+stream = client.chat.completions.create(model="auto", stream=True,
+                                        messages=[{"role": "user", "content": "Count to 5"}])
+for part in stream:
+    if part.choices:
+        print(part.choices[0].delta.content or "", end="")
 ```
 
 Other endpoints: `GET /status` (health of every provider), `GET /health`, `GET /v1/models`.
@@ -323,6 +358,8 @@ The broken key was skipped and the next one answered. Works the same across diff
 - If **all** providers are cooling down, the one that recovers first is still tried.
 - If everything fails you get `AllProvidersFailed` (HTTP 503 from the server) with the reason for each provider.
 - Some newer models reject `max_tokens` or `temperature`; the gateway automatically adapts the request and retries.
+- **Streaming:** failover works until the first token arrives (errors, rate limits, empty answers). If a provider dies *after* it started answering, that answer cannot be moved to another provider: the stream ends with an `error` event and the provider is put on cooldown, so the next request goes elsewhere.
+- **Tool calling:** `tools`, `tool_choice` and `parallel_tool_calls` are forwarded as they are. The native Claude adapter converts tool definitions, tool calls and tool results automatically. A provider or model without tool support answers with HTTP 400, so the gateway simply tries the next one.
 
 ## Configuration (`config.json`)
 
@@ -373,8 +410,9 @@ Copy a block in `config.json` and add its key to `.env`:
 
 ## Limitations
 
-- Streaming is simulated (the full answer arrives as one chunk)
-- Text chat only — no tool/function calling or image input yet
+- A streamed answer that has already started cannot be continued on another provider (see *How failover works*)
+- Not every provider or model supports tool calling; the gateway forwards the request unchanged
+- Image input is passed unchanged to OpenAI-compatible providers, but is not converted for the native Claude adapter
 - Cooldown state is kept in memory (it resets when the program restarts)
 
 Found a bug or need a feature? Open an issue or contact **UOBI TECHNOLOGY** (see License & Support below).

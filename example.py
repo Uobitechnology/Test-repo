@@ -21,7 +21,21 @@ print("Answered by:", reply["provider"], "| model:", reply["model"])
 for s in router.status():
     print(s)
 
-# 5) Handle the case where every provider is down
+# 5) Streaming: print the answer while it is being written
+for chunk in router.chat_stream([{"role": "user", "content": "Count from 1 to 5."}]):
+    if chunk["choices"]:
+        print(chunk["choices"][0]["delta"].get("content") or "", end="", flush=True)
+print()
+
+# 6) Tool / function calling (OpenAI format, also works with the native Claude adapter)
+tools = [{"type": "function", "function": {
+    "name": "get_weather", "description": "Current weather for a city",
+    "parameters": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"]}}}]
+msg = router.chat([{"role": "user", "content": "What is the weather in Paris?"}], tools=tools)["choices"][0]["message"]
+for call in msg.get("tool_calls") or []:
+    print("Model wants to call:", call["function"]["name"], call["function"]["arguments"])
+
+# 7) Handle the case where every provider is down
 try:
     router.ask("Hello")
 except AllProvidersFailed as e:
