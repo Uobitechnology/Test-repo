@@ -1,13 +1,10 @@
-Discord : https://discord.gg/CJ39yVvhv
-
-NOTE : **Version 0.1.0 was Deleted, Here Is V.0.2.0.**
 <div align="center">
 
 # AI Failover Gateway
 
 **Use 20+ AI APIs as one. When a key hits its limit, the next one takes over automatically.**
 
-**A UOBI TECHNOLOGY project** · Developed by **Ubaid ur Rehman** · MIT License
+**A UOBI TECHNOLOGY project** · Developed by **Ubaid ur Rehman** · Commercial License
 
 </div>
 
@@ -35,8 +32,12 @@ You send a request. The gateway tries your first provider. If its quota is finis
 - ✅ **Smart cooldowns** — a failed key is skipped for a while, then retried automatically
 - ✅ **3 ways to use it:** terminal chat, Python library, or a local OpenAI-compatible server
 - ✅ **Self-diagnosis:** `check` tests every key, `models` lists the models your key can use
-- ✅ **Zero dependencies** — pure Python 3.9+, works on Android (Termux), Windows, Ubuntu/Debian, Fedora, Arch, macOS, Docker and more
+- ✅ **Zero dependencies** — pure Python 3.9+, works on Android (Termux), Windows, macOS, Linux
 - ✅ Two strategies: `failover` (priority order) or `round_robin` (spread the load)
+
+## Live dashboard
+
+Start the server and open **http://localhost:8000/dashboard** in any browser. It shows every provider, whether it is ready or cooling down, how many answers it gave and the last error — refreshed every 3 seconds. If you set `GATEWAY_API_KEY`, the page asks for it.
 
 ## Supported providers
 
@@ -80,25 +81,7 @@ Any other OpenAI-compatible API can be added in 5 lines (see [Add another provid
 
 ## Setup (step by step)
 
-**Requirements:** Python 3.9+ and git. No other packages needed (zero dependencies).
-
-> 🚀 **Fastest way:** clone the repo, then run the installer for your system (it installs Python/git if missing and creates `.env`):
-> - Linux / Termux / macOS / WSL: `bash install.sh`
-> - Windows: `powershell -ExecutionPolicy Bypass -File .\install.ps1`
-> - Any OS with Docker: see [Docker](#docker-any-os)
-
-
-| Your system | Jump to |
-|---|---|
-| Android | [Termux](#android-termux) |
-| Windows 10/11 | [Windows](#windows-1011) |
-| Ubuntu / Debian / Mint / Kali / WSL | [Ubuntu & Debian](#ubuntu--debian--mint--kali--wsl) |
-| Fedora / RHEL / CentOS | [Fedora](#fedora--rhel--centos) |
-| Arch / Manjaro | [Arch](#arch--manjaro) |
-| openSUSE / Alpine | [Other Linux](#opensuse--alpine) |
-| macOS | [macOS](#macos) |
-| iPhone / iPad | [iOS](#ios-ish-ish--a-shell) |
-| Any OS | [Docker](#docker-any-os) |
+You need **Python 3.9 or newer** and **git**.
 
 ### Android (Termux)
 
@@ -106,114 +89,37 @@ Install Termux from **F-Droid** (the Play Store version is outdated), then:
 
 ```bash
 pkg update -y && pkg install -y python git nano
-git clone https://github.com/Uobitechnology/ai-failover-gateway.git
+git clone https://github.com/<your-username>/ai-failover-gateway.git
 cd ai-failover-gateway
 cp .env.example .env
 nano .env
 python -m ai_failover check
 ```
 
-> In `nano`: paste your keys, press **CTRL + X**, then **Y**, then **Enter** to save.
+> In `nano`: paste your keys, then press **CTRL + X**, then **Y**, then **Enter** to save.
 > Keep the project in Termux's home folder (`~`), not on the sdcard.
-> Keep it running in the background: `termux-wake-lock` (or use `tmux`: `pkg install tmux`).
 
-### Windows 10/11
+### Windows (PowerShell)
 
-1. Install Python from [python.org](https://www.python.org/downloads/) — **tick "Add Python to PATH"** — and Git from [git-scm.com](https://git-scm.com/download/win). Or with winget:
-   ```powershell
-   winget install -e --id Python.Python.3.12
-   winget install -e --id Git.Git
-   ```
-2. Open a **new** PowerShell window:
-   ```powershell
-   git clone https://github.com/Uobitechnology/ai-failover-gateway.git
-   cd ai-failover-gateway
-   copy .env.example .env
-   notepad .env
-   python -m ai_failover check
-   ```
-   If `python` is not found, use `py -m ai_failover check`.
-
-### Ubuntu / Debian / Mint / Kali / WSL
-
-```bash
-sudo apt update && sudo apt install -y python3 python3-pip git nano
-git clone https://github.com/Uobitechnology/ai-failover-gateway.git
+```powershell
+git clone https://github.com/<your-username>/ai-failover-gateway.git
 cd ai-failover-gateway
-cp .env.example .env
-nano .env
-python3 -m ai_failover check
-```
-
-### Fedora / RHEL / CentOS
-
-```bash
-sudo dnf install -y python3 python3-pip git nano
-git clone https://github.com/Uobitechnology/ai-failover-gateway.git
-cd ai-failover-gateway && cp .env.example .env && nano .env
-python3 -m ai_failover check
-```
-
-### Arch / Manjaro
-
-```bash
-sudo pacman -Sy --noconfirm python python-pip git nano
-git clone https://github.com/Uobitechnology/ai-failover-gateway.git
-cd ai-failover-gateway && cp .env.example .env && nano .env
+copy .env.example .env
+notepad .env
 python -m ai_failover check
 ```
 
-### openSUSE / Alpine
+### macOS / Linux
 
 ```bash
-# openSUSE
-sudo zypper install -y python3 python3-pip git nano
-# Alpine
-sudo apk add python3 py3-pip git nano
-
-git clone https://github.com/Uobitechnology/ai-failover-gateway.git
-cd ai-failover-gateway && cp .env.example .env && nano .env
-python3 -m ai_failover check
-```
-
-### macOS
-
-```bash
-# install Homebrew first if you don't have it: https://brew.sh
-brew install python git
-git clone https://github.com/Uobitechnology/ai-failover-gateway.git
+git clone https://github.com/<your-username>/ai-failover-gateway.git
 cd ai-failover-gateway
 cp .env.example .env
 nano .env
 python3 -m ai_failover check
 ```
 
-### iOS (iSH / a-Shell)
-
-Use **iSH** (Alpine Linux) or **a-Shell** from the App Store and follow the [Alpine](#opensuse--alpine) steps.
-
-### Docker (any OS)
-
-Works the same on Windows, macOS and Linux — only Docker is needed.
-
-```bash
-git clone https://github.com/Uobitechnology/ai-failover-gateway.git
-cd ai-failover-gateway
-cp .env.example .env        # Windows: copy .env.example .env
-# add your keys to .env, then:
-docker compose up -d --build
-```
-
-The server is now at `http://localhost:8000/v1`. Stop it with `docker compose down`. Check logs with `docker compose logs -f`.
-
-### Install as a command (optional)
-
-```bash
-pip install .
-ai-failover chat      # now works from anywhere
-```
-
-> **Run it forever (Linux):** `nohup python3 -m ai_failover > gateway.log 2>&1 &` — or use `tmux` / a systemd service.
+*(Optional)* install it as a command: `pip install .` — then you can type `ai-failover chat` from anywhere.
 
 ### Add your API keys
 
@@ -236,7 +142,7 @@ Sample output:
 
 ```text
 ==================================================
-  AI Failover Gateway  v0.2.0
+  AI Failover Gateway  v0.3.0
   Use many AI APIs as one - automatic failover
   UOBI TECHNOLOGY | Dev by Ubaid ur Rehman
 ==================================================
@@ -275,7 +181,7 @@ python -m ai_failover chat        # or:  python chat.py
 
 ```text
 ==================================================
-  AI Failover Gateway  v0.2.0
+  AI Failover Gateway  v0.3.0
   Use many AI APIs as one - automatic failover
   UOBI TECHNOLOGY | Dev by Ubaid ur Rehman
 ==================================================
@@ -471,7 +377,7 @@ Copy a block in `config.json` and add its key to `.env`:
 - Text chat only — no tool/function calling or image input yet
 - Cooldown state is kept in memory (it resets when the program restarts)
 
-Pull requests are welcome.
+Found a bug or need a feature? Open an issue or contact **UOBI TECHNOLOGY** (see License & Support below).
 
 ## Tests
 
@@ -479,20 +385,14 @@ Pull requests are welcome.
 python -m unittest discover -s tests -v
 ```
 
-## Publish your copy on GitHub
+## License & Support
 
-```bash
-git init -b main
-git add .
-git status            # make sure .env is NOT listed (only .env.example)
-git commit -m "AI Failover Gateway"
-git remote add origin https://github.com/Uobitechnology/ai-failover-gateway.git
-git push -u origin main
-```
+This is **commercial software** — Copyright (c) 2026 **UOBI TECHNOLOGY** (Ubaid ur Rehman). All rights reserved. See [LICENSE](LICENSE).
 
-When asked for a password, paste a **Personal Access Token** (GitHub → Settings → Developer settings → Personal access tokens, scope `repo`).
-**Never upload your real `.env` file** — it contains your API keys. It is already listed in `.gitignore`.
+| You get | Details |
+|---|---|
+| Full source code | Use it and modify it for your own projects and business |
+| Not allowed | Reselling, giving away, or publishing the source publicly |
+| Support | Setup help, custom providers and custom features on request |
 
-## License
-
-MIT License — Copyright (c) 2026 **UOBI TECHNOLOGY** (Ubaid ur Rehman). See [LICENSE](LICENSE).
+Licensing, custom work and permission requests: **https://github.com/Uobitechnology**

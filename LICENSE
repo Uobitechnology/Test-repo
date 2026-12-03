@@ -1,21 +1,29 @@
-MIT License
+UOBI TECHNOLOGY COMMERCIAL SOFTWARE LICENSE
 
-Copyright (c) 2026 UOBI TECHNOLOGY (Ubaid ur Rehman)
+Copyright (c) 2026 UOBI TECHNOLOGY (Ubaid ur Rehman). All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+"Software" means AI Failover Gateway: all source code, documentation and
+related files in this repository.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. GRANT. After purchase, UOBI TECHNOLOGY grants the licensee a non-exclusive,
+   non-transferable, perpetual license to install and use the Software, and to
+   modify it for the licensee's own projects and business.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. RESTRICTIONS. Without written permission from UOBI TECHNOLOGY the licensee
+   may NOT: (a) resell, sublicense, rent or give away the Software or any
+   modified copy of it; (b) publish the source code publicly (for example on a
+   public GitHub repository); (c) remove or change copyright notices;
+   (d) present the Software as the licensee's own original work.
+
+3. OWNERSHIP. UOBI TECHNOLOGY keeps all ownership of the Software. A full
+   transfer of ownership (copyright) is only valid if agreed in a separate
+   written agreement signed by both sides.
+
+4. NO WARRANTY. The Software is provided "AS IS", without warranty of any
+   kind. UOBI TECHNOLOGY is not liable for any claim, damages or costs (including
+   third-party API charges or lost keys) arising from the use of the Software.
+
+5. TERMINATION. This license ends automatically if the licensee breaks these
+   terms. The licensee must then delete all copies of the Software.
+
+For licensing, custom work or permission requests: https://github.com/Uobitechnology
